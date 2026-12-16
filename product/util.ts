@@ -51,6 +51,7 @@ export const HANDOFF_KEYWORDS = /injur|hurt|harm|safety|accident|hospital|emerge
 export const DEFECT_KEYWORDS = /defect|defective|broken|doesn'?t work|does not work|not working|malfunction|faulty|stopped working|dead on arrival|crack(ed)?\b/i;
 export const HT_ERROR_KEYWORDS = /wrong item|wrong product|wrong size|wrong colour|wrong color|not what (i|we) ordered|damaged on arrival|arrived damaged|arrived broken|damaged in (shipping|transit)|shipped (the )?wrong/i;
 export const MISSING_PARTS_KEYWORDS = /missing part|without (its )?parts|no parts|missing pieces|missing piece|incomplete|missing (accessor|cable|battery|charger|attachment|component)/i;
+export const WORN_KEYWORDS = /\bworn\b|\bused\b|\bwore\b|not in (its )?original condition|opened and used/i;
 
 // Read meaning in the customer's text. The customer's words go only into `text`, never into
 // `question` (AGENTS.md rule 5). Returns one of the options, or "unclear" when the judge is

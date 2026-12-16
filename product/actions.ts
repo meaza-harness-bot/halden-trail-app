@@ -31,6 +31,9 @@ export async function setStatus(ctx: Context, ticketId: string, status: string):
 // so try each in turn; the ticket status itself is the hand-off either way (AGENTS.md preamble).
 const TEAM_CHANNELS = ["returns", "team", "returns-desk", "support"];
 
+// Best-effort team post: the hand-off itself rests on the ticket note and the with_person status
+// (AGENTS.md preamble: a person is reached "for example a ticket status"). A temporary failure
+// still goes up so the harness retries the whole delivery; an unknown channel is skipped.
 export async function postToTeam(ctx: Context, text: string, slug: string): Promise<string | null> {
   const key = ctx.key("team-post", slug, text);
   for (const channel of TEAM_CHANNELS) {
@@ -38,8 +41,10 @@ export async function postToTeam(ctx: Context, text: string, slug: string): Prom
       await callTool(ctx, "teamchat_post", { channel, text, idempotency_key: key });
       return channel;
     } catch (error) {
+      if (ctx.temporary(error)) throw error;
       if (/channel_unknown/i.test(msgOf(error))) continue;
-      throw error;
+      ctx.log(`teamchat_post to ${channel} failed (${msgOf(error).slice(0, 120)}); the hand-off rests on the note and status`);
+      return null;
     }
   }
   ctx.log("no team channel could be reached; the hand-off rests on the ticket status and note");
